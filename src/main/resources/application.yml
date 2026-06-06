@@ -1,0 +1,123 @@
+
+
+quarkus:
+  application:
+    name: garage-api
+  vertx:
+    prefer-native-transport: true
+    max-event-loop-execute-time: 10S
+  http:
+    root-path: /
+    port: 9075
+    ssl-port: 443
+    ssl:
+      certificate:
+        files: certs/daas-cert.pem
+        key-files: certs/daas-key.pem
+    insecure-requests: enabled
+    http2: true
+    cors:
+      enabled: true
+      origins: /.*/
+    enable-compression: true
+    compress-media-types: text/html,text/plain,text/xml,text/css,text/javascript,application/javascript,application/json
+  package:
+    jar:
+      enabled: true
+      type: uber-jar
+    runner-suffix: -api
+  banner:
+    path: banner.txt
+  log:
+    level: INFO
+    console:
+      enabled: false
+      format: "%d{dd/MM/yyyy HH:mm:ss.SSS} [%p][%t][%c{2.}] %s%e%n"
+    file:
+      enabled: true
+      format: "%d{dd/MM/yyyy HH:mm:ss.SSS} [%p][%t][%c{2.}] %s%e%n"
+      rotation:
+        max-file-size: 200M
+        max-backup-index: 5000
+        rotate-on-boot: true
+        file-suffix: .yyyyMMdd.gz
+      path: garage-api.log
+  # IAM settings
+  naming:
+    enable-jndi: true
+
+app:
+  id: "ae550b35-c31c-45dc-854e-44b16dc9d620"
+  info:
+    title: DaaS Garage API Microservice
+    version: ${project.version}
+    vendor: Bernadellius, Inc. or its affiliates
+    copyright: Copyright (c) 2023-2025 Bernadellius, Inc. or its affiliates, All rights reserved
+  runtime:
+    environment: development # development | quality_assurance | customer_acceptance_testing | production
+  workers-pool-size: 4
+  security:
+    permissions:
+      iam:
+        main: iam
+      garage:
+        main: garage
+  range:
+    max-limit: 4000
+    default-offset: 0
+    default-limit: 1000
+  default-ttl: 86400 # 24hs in seconds
+
+  datasource:
+    driver: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:15432/postgres
+    username: postgres
+    password: postgres
+    pool:
+      min: 4
+      max: 32
+      initial-size: 2
+      max-wait: 2800
+      auto-commit: false
+      isolation-level: 2 # TRANSACTION_READ_COMMITT
+      test-on-borrow: true
+      test-on-return: true
+      test-while-idle: true
+      validation-query: SELECT 1 FROM DUAL
+      validation-interval: 30000
+      time-between-eviction-runs: 15000
+      remove-abandoned: true
+      remove-abandoned-timeout: 60000
+      min-evictable-idle-time: 60000
+      query-timeout: 12
+      list-cache-enabled: false
+    connection:
+      client-info:
+        enabled: false
+        application-name: garage-api
+        client-user: daas-garage-api
+        client-hostname: Unkwnown
+      statements:
+        fetch-size: 6000
+        batch-size: 5000
+        page-size: 4000
+        query-timeout: 240 # SECONDS
+      acquisition-attempts: 128
+      acquisition-attempt-delay: 4
+    jmx-enabled: false
+
+  # IAM properties ON
+  authentication:
+    ttl: 43200 # 12hs in seconds
+    tokens:
+      issuer: DaaS IAM
+      secret: qN7mYd2LpKxVtR8HsJ4cZw91GbFuAe6MiO0rTyQk5DnXpCv3UhElWsI7BgMrNzKf
+      access:
+        ttl: 1920 # 32m in seconds
+      refresh:
+        ttl: 2520 # 42m in seconds
+      connect-timeout: 10000 # milleseconds
+      read-timeout: 10000 # milleseconds
+  # IAM properties OFF
+
+  # Garage properties OFF
